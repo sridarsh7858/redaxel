@@ -1,6 +1,6 @@
 ---
 title: Aliae Anonymizer
-emoji: 😻
+emoji: 👁
 colorFrom: gray
 colorTo: gray
 sdk: streamlit

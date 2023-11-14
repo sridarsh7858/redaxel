@@ -1,5 +1,5 @@
 ---
-title: Aliae Anonymizer
+title: Anonymizer demo
 emoji: 👁
 colorFrom: gray
 colorTo: gray

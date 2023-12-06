@@ -56,7 +56,7 @@ st_ta_key = st_ta_endpoint = ""
 
 model_list = [
     "spaCy/en_core_web_lg",
-    "spaCy/fr_core_news_md",
+    "spaCy/fr_core_news_lg",
 ]
 # "flair/ner-english-large",
 #
@@ -78,7 +78,7 @@ lang = st.sidebar.selectbox(
 
 # Extract model package.
 # st_model_package = st_model.split("/")[0]
-st_model_package = 'spaCy'
+
 
 # # Remove package prefix (if needed)
 # st_model = (
@@ -87,8 +87,14 @@ st_model_package = 'spaCy'
 #     else "/".join(st_model.split("/")[1:])
 # )
 st_model = 'en_core_web_lg'
-if lang =='en': st_model = 'en_core_web_lg'
-elif lang == 'fr' : st_model = 'fr_core_news_md'
+st_model_package = "spaCy"
+
+if lang =='en':
+    st_model_package = "spaCy"
+    st_model = 'en_core_web_lg'
+elif lang == 'fr' :
+    st_model_package = "HuggingFace"
+    st_model = 'fr_core_news_lg'
 
 # if st_model == "Other":
 #     st_model_package = st.sidebar.selectbox(

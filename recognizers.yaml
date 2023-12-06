@@ -1,15 +1,15 @@
 recognizers:
-  -
-    name: "FRENCH_NID"
-    supported_language: "fr"
-    patterns:
-      -
-         name: "FRENCH_NID"
-         regex: "[0-9]{12}|([A-Z]|[0-9]){9}"
-         score: 0.5
-    context:
-      - national
-    supported_entity: "FRENCH_NID"
+#  -
+#    name: "FRENCH_NID"
+#    supported_language: "fr"
+#    patterns:
+#      -
+#         name: "FRENCH_NID"
+#         regex: "[0-9]{12}|([A-Z]|[0-9]){9}"
+#         score: 0.5
+#    context:
+#      - national
+#    supported_entity: "FRENCH_NID"
   -
     name: "FRENCH_NID"
     supported_language: "en"

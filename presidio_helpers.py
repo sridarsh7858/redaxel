@@ -24,7 +24,7 @@ from presidio_anonymizer.entities import OperatorConfig
 from presidio_nlp_engine_config import (
     create_nlp_engine_with_spacy,
     # create_nlp_engine_with_flair,
-    # create_nlp_engine_with_transformers,
+    create_nlp_engine_with_transformers,
     # create_nlp_engine_with_azure_text_analytics,
 )
 
@@ -99,6 +99,7 @@ def get_supported_entities(
     #     model_family, model_path, ta_key, ta_endpoint
     # ).get_supported_entities() + ["GENERIC_PII"]
     return  ["PERSON", "IBAN_CODE", "PHONE_NUMBER", "CREDIT_CARD", "CRYPTO", "DATE_TIME", "EMAIL_ADDRESS",  "IP_ADDRESS", "NRP", "LOCATION", "URL", "FRENCH_SSN", "FRENCH_PASS", "FRENCH_NID"]
+             #
 
 
 @st.cache_data

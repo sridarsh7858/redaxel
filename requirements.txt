@@ -7,7 +7,5 @@ python-dotenv
 st-annotated-text
 torch
 transformers
-flair
-openai
 spacy
 azure-ai-textanalytics

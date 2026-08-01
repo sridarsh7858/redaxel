@@ -16,15 +16,23 @@ removes it. Detection runs on [Microsoft Presidio](https://microsoft.github.io/p
 with a spaCy NER model; the redaction itself is applied natively per format, so
 PDFs and Word files come back with their original layout intact.
 
-![Redaxel demo](assets/demo.gif)
+[![Redaxel demo](assets/demo.gif)](https://github.com/sridarsh7858/redaxel/releases/download/v1.0/demo.mp4)
 
-<!--
-  GitHub does not inline-play an .mp4 committed to the repo, which is why the
-  GIF is embedded above. To use assets/demo.mp4 as a real video player instead,
-  drag the file into any issue/PR comment box; GitHub uploads it and returns a
-  https://github.com/user-attachments/... URL that does embed. Paste that URL
-  here on its own line.
--->
+*Click the demo above for the full-quality MP4 (1280×800), also in [`assets/demo.mp4`](assets/demo.mp4).*
+
+<!--  TO EMBED THE MP4 AS A REAL VIDEO PLAYER  -------------------------------
+  GitHub strips <video> tags from README markdown, and a bare .mp4 URL renders
+  as a plain link, so a repo-hosted MP4 cannot play inline. The one exception
+  is GitHub's own attachment URLs, which only its web uploader can mint:
+
+    1. Open https://github.com/sridarsh7858/redaxel/issues/new
+    2. Drag assets/demo.mp4 into the comment box and wait for the upload
+    3. It inserts  https://github.com/user-attachments/assets/<uuid>
+    4. Copy that URL, close the issue without submitting
+    5. Replace the image line above with that URL on a line by itself
+
+  GitHub renders those URLs as an inline <video> player automatically.
+---------------------------------------------------------------------------- -->
 
 ## What it does
 

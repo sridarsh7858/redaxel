@@ -1,0 +1,11 @@
+[server]
+# Streamlit's source watcher walks sys.modules and reads module.__path__._path.
+# spaCy pulls in thinc, thinc auto-detects and imports torch, and
+# torch._classes.__getattr__ turns that attribute lookup into
+#   RuntimeError: Tried to instantiate class '__path__._path'
+# Streamlit catches it, so it is only logged noise, but it repeats on every
+# rerun. Turning the watcher off avoids it entirely.
+#
+# Trade-off: editing a .py file no longer auto-reruns the app. Use the "Rerun"
+# item in the browser (or press R) after a code change.
+fileWatcherType = "none"

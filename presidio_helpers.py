@@ -47,7 +47,6 @@ def nlp_engine_and_registry(
     :param ta_key: Key to the Text Analytics endpoint (only if model_path = "Azure Text Analytics")
     :param ta_endpoint: Endpoint of the Text Analytics instance (only if model_path = "Azure Text Analytics")
     """
-
     # Set up NLP Engine according to the model of choice
     if "spaCy" in model_family:
         return create_nlp_engine_with_spacy(model_path)
@@ -57,8 +56,8 @@ def nlp_engine_and_registry(
         return create_nlp_engine_with_transformers(model_path)
     # elif "Azure Text Analytics" in model_family:
     #     return create_nlp_engine_with_azure_text_analytics(ta_key, ta_endpoint)
-    # else:
-    #     raise ValueError(f"Model family {model_family} not supported")
+    else:
+        raise ValueError(f"Model family {model_family} not supported")
 
 
 @st.cache_resource
@@ -68,7 +67,7 @@ def analyzer_engine(
     ta_key: Optional[str] = None,
     ta_endpoint: Optional[str] = None,
 ) -> AnalyzerEngine:
-    """Create the NLP Engine instance based on the requested model.
+    """Create the AnalyzerEngine instance using the NLP engine and registry.
     :param model_family: Which model package to use for NER.
     :param model_path: Which model to use for NER:
         "StanfordAIMI/stanford-deidentifier-base",
@@ -80,7 +79,12 @@ def analyzer_engine(
     nlp_engine, registry = nlp_engine_and_registry(
         model_family, model_path, ta_key, ta_endpoint
     )
-    analyzer = AnalyzerEngine(nlp_engine=nlp_engine, registry=registry, supported_languages=['fr', 'en'])
+    # Force supported languages to English only.
+    analyzer = AnalyzerEngine(
+        nlp_engine=nlp_engine, 
+        registry=registry, 
+        supported_languages=['en']
+    )
     return analyzer
 
 
@@ -95,18 +99,17 @@ def get_supported_entities(
     model_family: str, model_path: str, ta_key: str, ta_endpoint: str
 ):
     """Return supported entities from the Analyzer Engine."""
-    # return analyzer_engine(
-    #     model_family, model_path, ta_key, ta_endpoint
-    # ).get_supported_entities() + ["GENERIC_PII"]
-    return  ["PERSON", "IBAN_CODE", "PHONE_NUMBER", "CREDIT_CARD", "CRYPTO", "DATE_TIME", "EMAIL_ADDRESS",  "IP_ADDRESS", "NRP", "LOCATION", "URL", "FRENCH_SSN", "FRENCH_PASS"]
-             #
+    return [
+        "PERSON", "IBAN_CODE", "PHONE_NUMBER", "CREDIT_CARD", "CRYPTO", "DATE_TIME",
+        "EMAIL_ADDRESS", "IP_ADDRESS", "NRP", "LOCATION", "URL", "FRENCH_SSN", "FRENCH_PASS"
+    ]
 
 
 @st.cache_data
 def analyze(
     model_family: str, model_path: str, ta_key: str, ta_endpoint: str, **kwargs
 ):
-    """Analyze input using Analyzer engine and input arguments (kwargs)."""
+    """Analyze input using AnalyzerEngine with the provided arguments."""
     if "entities" not in kwargs or "All" in kwargs["entities"]:
         kwargs["entities"] = None
 
@@ -120,9 +123,7 @@ def analyze(
         kwargs["ad_hoc_recognizers"] = [ad_hoc_recognizer] if ad_hoc_recognizer else []
         del kwargs["regex_params"]
 
-    return analyzer_engine(model_family, model_path, ta_key, ta_endpoint).analyze(
-        **kwargs
-    )
+    return analyzer_engine(model_family, model_path, ta_key, ta_endpoint).analyze(**kwargs)
 
 
 def anonymize(
@@ -133,16 +134,15 @@ def anonymize(
     number_of_chars: Optional[str] = None,
     encrypt_key: Optional[str] = None,
 ):
-    """Anonymize identified input using Presidio Anonymizer.
-
-    :param text: Full text
-    :param operator: Operator name
-    :param mask_char: Mask char (for mask operator)
-    :param number_of_chars: Number of characters to mask (for mask operator)
-    :param encrypt_key: Encryption key (for encrypt operator)
-    :param analyze_results: list of results from presidio analyzer engine
+    """Anonymize identified PII in the text using Presidio Anonymizer.
+    
+    :param text: Full text.
+    :param operator: Operator name.
+    :param mask_char: Mask character (for mask operator).
+    :param number_of_chars: Number of characters to mask (for mask operator).
+    :param encrypt_key: Encryption key (for encrypt operator).
+    :param analyze_results: List of results from the analyzer.
     """
-
     if operator == "mask":
         operator_config = {
             "type": "mask",
@@ -150,8 +150,6 @@ def anonymize(
             "chars_to_mask": number_of_chars,
             "from_end": False,
         }
-
-    # Define operator config
     elif operator == "encrypt":
         operator_config = {"key": encrypt_key}
     elif operator == "highlight":
@@ -159,13 +157,11 @@ def anonymize(
     else:
         operator_config = None
 
-    # Change operator if needed as intermediate step
+    # Adjust operator if needed
     if operator == "highlight":
         operator = "custom"
     elif operator == "synthesize":
         operator = "replace"
-    else:
-        operator = operator
 
     res = anonymizer_engine().anonymize(
         text,
@@ -176,74 +172,35 @@ def anonymize(
 
 
 def annotate(text: str, analyze_results: List[RecognizerResult]):
-    """Highlight the identified PII entities on the original text
-
-    :param text: Full text
-    :param analyze_results: list of results from presidio analyzer engine
+    """Highlight the identified PII entities on the original text.
+    
+    :param text: Full text.
+    :param analyze_results: List of results from the analyzer.
     """
     tokens = []
-
-    # Use the anonymizer to resolve overlaps
     results = anonymize(
         text=text,
         operator="highlight",
         analyze_results=analyze_results,
     )
-
-    # sort by start index
+    # Sort results by start index
     results = sorted(results.items, key=lambda x: x.start)
     for i, res in enumerate(results):
         if i == 0:
-            tokens.append(text[: res.start])
-
-        # append entity text and entity type
-        tokens.append((text[res.start : res.end], res.entity_type))
-
-        # if another entity coming i.e. we're not at the last results element, add text up to next entity
+            tokens.append(text[:res.start])
+        tokens.append((text[res.start: res.end], res.entity_type))
         if i != len(results) - 1:
-            tokens.append(text[res.end : results[i + 1].start])
-        # if no more entities coming, add all remaining text
+            tokens.append(text[res.end: results[i + 1].start])
         else:
-            tokens.append(text[res.end :])
+            tokens.append(text[res.end:])
     return tokens
 
 
-# def create_fake_data(
-#     text: str,
-#     analyze_results: List[RecognizerResult],
-#     openai_params: OpenAIParams,
-# ):
-#     """Creates a synthetic version of the text using OpenAI APIs"""
-#     if not openai_params.openai_key:
-#         return "Please provide your OpenAI key"
-#     results = anonymize(text=text, operator="replace", analyze_results=analyze_results)
-#     set_openai_params(openai_params)
-#     prompt = create_prompt(results.text)
-#     print(f"Prompt: {prompt}")
-#     fake = call_openai_api(
-#         prompt=prompt,
-#         openai_model_name=openai_params.model,
-#         openai_deployment_name=openai_params.deployment_name,
-#     )
-#     return fake
-
-
-# @st.cache_data
-# def call_openai_api(
-#     prompt: str, openai_model_name: str, openai_deployment_name: Optional[str] = None
-# ) -> str:
-#     fake_data = call_completion_model(
-#         prompt, model=openai_model_name, deployment_id=openai_deployment_name
-#     )
-#     return fake_data
-
-
 def create_ad_hoc_deny_list_recognizer(
-    deny_list=Optional[List[str]],
+    deny_list: Optional[List[str]],
 ) -> Optional[PatternRecognizer]:
     if not deny_list:
         return None
-
     deny_list_recognizer = PatternRecognizer(
         supported_entity="GENERIC_PII", deny_list=deny_list
     )

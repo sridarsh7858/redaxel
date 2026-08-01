@@ -3,7 +3,13 @@ import logging
 import spacy
 from presidio_analyzer import RecognizerRegistry
 from presidio_analyzer.nlp_engine import NlpEngine, NlpEngineProvider
-from transformers_class import TransformerRecognizer
+
+# NOTE: TransformerRecognizer is imported lazily inside
+# create_nlp_engine_with_transformers(). Importing it here would drag in
+# transformers -> torch on every startup, even though the app runs the spaCy
+# path. Besides being slow, torch breaks Streamlit's source watcher, which
+# introspects module.__path__._path and trips torch._classes.__getattr__
+# ("Tried to instantiate class '__path__._path'").
 
 logger = logging.getLogger("presidio-streamlit")
 
@@ -44,6 +50,7 @@ def create_nlp_engine_with_transformers(
     would return NlpArtifacts such as POS and lemmas.
     :param model_path: HuggingFace model path.
     """
+    from transformers_class import TransformerRecognizer
 
 
 
